@@ -1,4 +1,4 @@
-/** Main UI controller — reviewed prototype v0.4.0 */
+/** Main UI controller — reviewed prototype v0.8.0 */
 
 'use strict';
 

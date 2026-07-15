@@ -11,6 +11,7 @@
         <div class="header-content">
             <h1>Cardiovascular Prevention Assistant</h1>
             <p class="subtitle">Lokaler kardiovaskulärer Präventionsassistent — ärztlich zu prüfender Offline-Prototyp</p>
+            <span class="professional-badge">🩺 For healthcare professionals only</span>
         </div>
         <div class="header-controls">
             <button id="btn-load-demo" class="btn btn-secondary" title="Beispieldaten für Testfälle laden">Demo-Fälle</button>
@@ -24,7 +25,7 @@
     </div>
 
     <div class="alert alert-warning review-banner">
-        <strong>Review-Version 0.2:</strong> Exakte publizierte SCORE-Gleichungen sind implementiert. Vor klinischer Routineverwendung Referenzfälle zusätzlich mit ESC HeartScore vergleichen. Bei fehlenden oder nicht validierten Angaben wird keine Zahl erfunden.
+        <strong>Review-Version 0.8:</strong> Exakte publizierte SCORE-Gleichungen sind implementiert. Vor klinischer Routineverwendung Referenzfälle zusätzlich mit ESC HeartScore vergleichen. Bei fehlenden oder nicht validierten Angaben wird keine Zahl erfunden.
     </div>
 
     <main class="app-container">
@@ -436,7 +437,7 @@
                 </div>
 
                 <footer class="app-metadata mt-1">
-                    <p><strong>Version:</strong> 0.6.0-review (Offline) | <strong>Leitlinien-Stand:</strong> ESC 2021 (SCORE2/SCORE2-OP), ESC 2023 (SCORE2-Diabetes), ESC 2024 (Blutdruck), ESC/EAS Focused Update 2025 (Lipide).</p>
+                    <p><strong>Version:</strong> 0.8.0-review (Offline) | <strong>Leitlinien-Stand:</strong> ESC 2021 (SCORE2/SCORE2-OP), ESC 2023 (SCORE2-Diabetes), ESC 2024 (Blutdruck), ESC/EAS Focused Update 2025 (Lipide).</p>
                     <p><em>Hinweis: Review-Prototyp: nicht als Medizinprodukt validiert und nicht von ESC/DGK lizenziert oder endorsed. Diese Software dient ausschließlich zur technischen und persönlichen ärztlichen Evaluation. Alle Berechnungen erfordern eine ärztliche Validierung und ersetzen keine klinische Urteilskraft. Es kommen keine generativen KI-Ausgaben zum Einsatz; die Risikomodelle sind deterministische publizierte statistische Gleichungen.</em></p>
                 </footer>
             </div>
@@ -445,8 +446,9 @@
 
     <footer class="contact-footer">
         <p><strong>Open-source feedback &amp; contact</strong></p>
-        <p>Found a bug, have a clinical suggestion, or want to contribute? Email <a href="mailto:Doc.Yv@proton.me">Doc.Yv@proton.me</a>.</p>
+        <p>Found a bug, have a clinical suggestion, or want to contribute? Email <a href="mailto:Doc.Yv@proton.me">Doc.Yv@proton.me</a>.<br><span class="footer-disclaimer">For healthcare professionals only. This tool supports but does not replace clinical judgment, individual patient assessment, or current official guideline documents.</span></p>
     </footer>
+
 
     <script src="guideline-rules.js"></script>
     <script src="risk-engines.js"></script>

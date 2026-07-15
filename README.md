@@ -1,4 +1,4 @@
-# Cardiovascular Prevention Assistant — Review-Version 0.6.0
+# Cardiovascular Prevention Assistant — Review-Version 0.8.0
 
 Portable, vollständig lokale Web-App zur strukturierten kardiovaskulären Präventionsbeurteilung.
 
@@ -133,3 +133,7 @@ Die ESC weist darauf hin, dass jede Verwendung von ESC-Leitlinieninhalten in Sof
 Das Projekt ist für offene technische und klinische Rückmeldungen vorgesehen. Fehlerberichte, Verbesserungsvorschläge und Beiträge können per E-Mail gesendet werden:
 
 **Doc.Yv@proton.me**
+
+## Medical disclaimer
+
+The interface displays a permanent professional-use badge in the header and a concise medical disclaimer in the footer. There is no acknowledgement popup and no disclaimer-related browser storage. The tool supports but does not replace clinical judgment, individual patient assessment, contraindication and interaction checks, or current official guideline documents.

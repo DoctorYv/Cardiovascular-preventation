@@ -381,3 +381,22 @@ input.field-invalid, select.field-invalid {
 }
 .contact-footer a:hover, .contact-footer a:focus { text-decoration: underline; }
 @media print { .contact-footer { display: none !important; } }
+
+.professional-badge {
+    display: inline-block;
+    margin-top: 0.45rem;
+    padding: 0.22rem 0.58rem;
+    border: 1px solid rgba(255,255,255,0.55);
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+}
+
+.footer-disclaimer {
+    display: inline-block;
+    margin-top: 0.45rem;
+    font-size: 0.82rem;
+    line-height: 1.45;
+}
