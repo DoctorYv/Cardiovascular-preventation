@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardiovascular Prevention Assistant</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="light-mode">
+    <header class="app-header">
+        <div class="header-content">
+            <h1>Cardiovascular Prevention Assistant</h1>
+            <p class="subtitle">Lokaler kardiovaskulärer Präventionsassistent — ärztlich zu prüfender Offline-Prototyp</p>
+        </div>
+        <div class="header-controls">
+            <button id="btn-load-demo" class="btn btn-secondary" title="Beispieldaten für Testfälle laden">Demo-Fälle</button>
+            <button id="btn-reset" class="btn btn-danger" title="Alle Eingaben löschen">Zurücksetzen</button>
+            <button id="btn-theme-toggle" class="btn btn-icon" title="Dark/Light Mode umschalten">🌓</button>
+        </div>
+    </header>
+
+    <div class="privacy-banner">
+        <span>🔒 <strong>Datenschutz-Garantie:</strong> Es werden keine Patientennamen, Geburtsdaten oder Versicherungsdaten erfasst. Alle Berechnungen erfolgen lokal im Browser. Es findet keine Datenübertragung statt.</span>
+    </div>
+
+    <div class="alert alert-warning review-banner">
+        <strong>Review-Version 0.2:</strong> Exakte publizierte SCORE-Gleichungen sind implementiert. Vor klinischer Routineverwendung Referenzfälle zusätzlich mit ESC HeartScore vergleichen. Bei fehlenden oder nicht validierten Angaben wird keine Zahl erfunden.
+    </div>
+
+    <main class="app-container">
+        <section class="form-section">
+            <h2>Klinische Datenerfassung</h2>
+            
+            <form id="patient-form" onsubmit="return false;">
+                <fieldset class="form-group">
+                    <legend>1. Basisinformationen & Anthropometrie</legend>
+                    <div class="grid-2">
+                        <div class="input-wrap">
+                            <label for="age">Alter (Jahre) * <span class="tooltip" title="Benötigt für Risikokalkulatoren (40-89 Jahre für SCORE2/SCORE2-OP)">ℹ️</span></label>
+                            <input type="number" id="age" min="18" max="110" step="1" placeholder="z.B. 55">
+                        </div>
+                        <div class="input-wrap">
+                            <label for="sex">Geschlecht *</label>
+                            <select id="sex">
+                                <option value="">-- Bitte wählen --</option>
+                                <option value="female">Weiblich</option>
+                                <option value="male">Männlich</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid-3">
+                        <div class="input-wrap">
+                            <label for="height">Größe (cm)</label>
+                            <input type="number" id="height" min="100" max="250" step="1" placeholder="175">
+                        </div>
+                        <div class="input-wrap">
+                            <label for="weight">Gewicht (kg)</label>
+                            <input type="number" id="weight" min="30" max="300" step="0.1" placeholder="80">
+                        </div>
+                        <div class="input-wrap">
+                            <label for="bmi">BMI (kg/m²) <small>(Auto)</small></label>
+                            <input type="text" id="bmi" readonly placeholder="-">
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="input-wrap">
+                            <label for="waist">Bauchumfang (cm) <small>(optional)</small></label>
+                            <input type="number" id="waist" min="40" max="200" step="1" placeholder="90">
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="form-group">
+                    <legend>2. Blutdruck & Antihypertensive Therapie</legend>
+                    <div class="grid-2">
+                        <div class="input-wrap">
+                            <label for="sbp">Systolischer BD (mmHg) *</label>
+                            <input type="number" id="sbp" min="70" max="260" step="1" placeholder="135">
+                        </div>
+                        <div class="input-wrap">
+                            <label for="dbp">Diastolischer BD (mmHg)</label>
+                            <input type="number" id="dbp" min="40" max="150" step="1" placeholder="85">
+                        </div>
+                    </div>
+                    <div class="checkbox-wrap mt-1">
+                        <label><input type="checkbox" id="bp-meds"> Patient erhält aktuell antihypertensive Medikation</label>
+                    </div>
+                    <div id="bp-meds-detail" class="input-wrap mt-1 hidden">
+                        <label for="bp-meds-text">Aktuelle Antihypertensiva (Freitext / Präparate):</label>
+                        <input type="text" id="bp-meds-text" placeholder="z.B. Ramipril 5 mg, Amlodipin 5 mg">
+                    </div>
+                </fieldset>
+
+                <fieldset class="form-group">
+                    <legend>3. Nikotinkonsum</legend>
+                    <div class="input-wrap">
+                        <label for="smoking-status">Raucherstatus *</label>
+                        <select id="smoking-status">
+                            <option value="">-- Bitte wählen --</option>
+                            <option value="never">Niemals geraucht</option>
+                            <option value="former">Ehemaliger Raucher</option>
+                            <option value="current">Aktiver Raucher</option>
+                        </select>
+                    </div>
+                    <div id="smoking-details" class="grid-2 mt-1 hidden">
+                        <div class="input-wrap">
+                            <label for="pack-years">Pack-Years <small>(optional)</small></label>
+                            <input type="number" id="pack-years" min="0" max="200" step="0.5" placeholder="20">
+                        </div>
+                        <div class="input-wrap id-former-only hidden">
+                            <label for="quit-years">Jahre seit Rauchstopp</label>
+                            <input type="number" id="quit-years" min="0" max="80" step="1" placeholder="5">
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="form-group">
+                    <legend>4. Lipidprofil</legend>
+                    <div class="unit-toggle-wrap">
+                        <span>Einheit:</span>
+                        <label><input type="radio" name="lipid-unit" value="mgdl" checked> mg/dL</label>
+                        <label><input type="radio" name="lipid-unit" value="mmol"> mmol/L</label>
+                    </div>
+                    <div class="grid-2">
+                        <div class="input-wrap">
+                            <label for="chol-total">Gesamtcholesterin * <span class="unit-label">mg/dL</span></label>
+                            <input type="number" id="chol-total" min="50" max="1000" step="any" placeholder="210">
+                        </div>
+                        <div class="input-wrap">
+                            <label for="chol-hdl">HDL-Cholesterin * <span class="unit-label">mg/dL</span></label>
+                            <input type="number" id="chol-hdl" min="10" max="200" step="any" placeholder="45">
+                        </div>
+                    </div>
+                    <div class="grid-2 mt-1">
+                        <div class="input-wrap">
+                            <label for="chol-ldl">Aktuelles LDL-Cholesterin * <span class="unit-label">mg/dL</span></label>
+                            <input type="number" id="chol-ldl" min="10" max="800" step="any" placeholder="130">
+                        </div>
+                        <div class="input-wrap">
+                            <label for="chol-non-hdl">Non-HDL-C <small>(Auto)</small> <span class="unit-label">mg/dL</span></label>
+                            <input type="text" id="chol-non-hdl" readonly placeholder="-">
+                        </div>
+                    </div>
+                    <div class="grid-2 mt-1">
+                        <div class="input-wrap">
+                            <label for="triglycerides">Triglyceride <small>(optional)</small> <span class="unit-label">mg/dL</span></label>
+                            <input type="number" id="triglycerides" min="20" max="3000" step="any" placeholder="150">
+                        </div>
+                        <div class="input-wrap">
+                            <label for="ldl-untreated">Höchstes bekanntes unbehandeltes LDL-C <span class="unit-label">mg/dL</span> <span class="tooltip" title="Wichtig für Berechnung der absoluten/relativen Zielwerterreichung und FH-Diagnostik">ℹ️</span></label>
+                            <input type="number" id="ldl-untreated" min="10" max="800" step="any" placeholder="180">
+                        </div>
+                    </div>
+                    <div class="grid-2 mt-1">
+                        <div class="input-wrap">
+                            <label for="lpa">Lp(a) <small>(optional)</small> <span class="tooltip" title="Zusätzlicher Risikomodifikator">ℹ️</span></label>
+                            <div class="input-group">
+                                <input type="number" id="lpa" min="0" max="1000" step="any" placeholder="30">
+                                <select id="lpa-unit">
+                                    <option value="mgdl">mg/dL</option>
+                                    <option value="nmol">nmol/L</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="input-wrap">
+                            <label for="apob">ApoB <small>(optional)</small> (mg/dL)</label>
+                            <input type="number" id="apob" min="10" max="500" step="any" placeholder="100">
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="form-group">
+                    <legend>5. Diabetes mellitus</legend>
+                    <div class="input-wrap">
+                        <label for="dm-status">Diabetes-Status</label>
+                        <select id="dm-status">
+                            <option value="no">Kein Diabetes</option>
+                            <option value="type2">Typ-2-Diabetes</option>
+                            <option value="type1">Typ-1-Diabetes</option>
+                            <option value="other">Anderer Diabetes</option>
+                        </select>
+                    </div>
+                    <div id="dm-details" class="mt-1 hidden">
+                        <div class="grid-3">
+                            <div class="input-wrap">
+                                <label for="hba1c">HbA1c (%)</label>
+                                <input type="number" id="hba1c" min="3" max="20" step="0.1" placeholder="7.2">
+                            </div>
+                            <div class="input-wrap">
+                                <label for="dm-age-diag">Alter bei Diagnose (Jahre)</label>
+                                <input type="number" id="dm-age-diag" min="0" max="100" step="1" placeholder="50">
+                            </div>
+                            <div class="input-wrap">
+                                <label for="dm-duration">Diabetes-Dauer (Jahre) <small>(Auto)</small></label>
+                                <input type="text" id="dm-duration" readonly placeholder="-">
+                            </div>
+                        </div>
+                        <div class="mt-1">
+                            <label><strong>Endorganschäden / Komplikationen:</strong></label>
+                            <div class="checkbox-grid mt-05">
+                                <label><input type="checkbox" class="dm-organ" value="albuminuria"> Albuminurie / Nephropathie</label>
+                                <label><input type="checkbox" class="dm-organ" value="retinopathy"> Retinopathie</label>
+                                <label><input type="checkbox" class="dm-organ" value="neuropathy"> Neuropathie</label>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="form-group">
+                    <legend>6. Nierenfunktion (CKD)</legend>
+                    <div class="grid-3">
+                        <div class="input-wrap">
+                            <label for="egfr">eGFR (mL/min/1.73m²)</label>
+                            <input type="number" id="egfr" min="1" max="150" step="any" placeholder="85">
+                        </div>
+                        <div class="input-wrap">
+                            <label for="creatinine">Kreatinin (mg/dL) <small>(opt.)</small></label>
+                            <input type="number" id="creatinine" min="0.1" max="15" step="0.01" placeholder="0.9">
+                        </div>
+                        <div class="input-wrap">
+                            <label for="ckd-stage">CKD-Stadium <small>(Auto)</small></label>
+                            <input type="text" id="ckd-stage" readonly placeholder="Normal / Nicht klassifiziert">
+                        </div>
+                    </div>
+                    <div class="grid-2 mt-1">
+                        <div class="input-wrap">
+                            <label for="acr">UACR / Albumin-Kreatinin-Quotient (mg/g)</label>
+                            <input type="number" id="acr" min="0" max="5000" step="any" placeholder="15">
+                        </div>
+                        <div class="checkbox-wrap mt-1">
+                            <label><input type="checkbox" id="ckd-known"> Bekannte chronische Nierenerkrankung (CKD)</label>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="form-group">
+                    <legend>7. Manifeste atherosklerotische kardiovaskuläre Erkrankung (ASCVD)</legend>
+                    <p class="section-hint">Bei Vorliegen einer ASCVD wird automatisch der Sekundärpräventionspfad aktiviert (kein SCORE2 erforderlich).</p>
+                    <div class="checkbox-grid">
+                        <label><input type="checkbox" class="ascvd-cb" value="mi"> Z.n. Myokardinfarkt</label>
+                        <label><input type="checkbox" class="ascvd-cb" value="acs"> Akutes Koronarsyndrom (ACS)</label>
+                        <label><input type="checkbox" class="ascvd-cb" value="cad"> Stabile Koronare Herzkrankheit (KHK)</label>
+                        <label><input type="checkbox" class="ascvd-cb" value="pci"> Z.n. PCI / Stent</label>
+                        <label><input type="checkbox" class="ascvd-cb" value="cabg"> Z.n. CABG / Bypass</label>
+                        <label><input type="checkbox" class="ascvd-cb" value="stroke"> Ischämischer Schlaganfall</label>
+                        <label><input type="checkbox" class="ascvd-cb" value="tia"> Transistorische Ischämische Attacke (TIA)</label>
+                        <label><input type="checkbox" class="ascvd-cb" value="pad"> Periphere arterielle Verschlusskrankheit (pAVK)</label>
+                        <label><input type="checkbox" class="ascvd-cb" value="aortic"> Aortenatherosklerose / Aneurysma</label>
+                        <label><input type="checkbox" class="ascvd-cb" value="other"> Sonstige manifeste ASCVD (z.B. Carotistenose >50%)</label>
+                    </div>
+                    <div class="checkbox-wrap mt-1">
+                        <label><input type="checkbox" id="recurrent-ascvd-2y"> Zweites vaskuläres Ereignis innerhalb von 2 Jahren trotz maximal verträglicher statinbasierter Therapie (nur markieren, wenn alle Bestandteile sicher erfüllt sind)</label>
+                    </div>
+                </fieldset>
+
+                <fieldset class="form-group">
+                    <legend>8. Familienanamnese & Hinweise auf Familiäre Hypercholesterinämie (FH)</legend>
+                    <div class="input-wrap mb-1">
+                        <label for="fh-status">Status Familienanamnese</label>
+                        <select id="fh-status">
+                            <option value="unknown">Unbekannt / Nicht erhoben</option>
+                            <option value="negative">Negativ (Keine vorzeitige ASCVD in der Familie)</option>
+                            <option value="positive">Positiv (Vorzeitige ASCVD oder ausgeprägte Dyslipidämie)</option>
+                        </select>
+                    </div>
+                    <div id="fh-clues" class="checkbox-grid hidden">
+                        <label><input type="checkbox" class="fh-cb" value="fh_rel_ascvd"> Verwandter 1. Grades mit vorzeitiger ASCVD (Männer <55 J., Frauen <60 J.)</label>
+                        <label><input type="checkbox" class="fh-cb" value="fh_rel_ldl"> Verwandter 1. Grades mit LDL-C über der 95. Perzentile / dokumentiert sehr hohem LDL-C</label>
+                        <label><input type="checkbox" class="fh-cb" value="fh_child_ldl"> Kind (<18 J.) mit LDL-C über der 95. Perzentile</label>
+                        <label><input type="checkbox" class="fh-cb" value="fh_known"> Bekannte Familiäre Hypercholesterinämie in der Familie</label>
+                        <label><input type="checkbox" class="fh-cb" value="fh_mutation"> Nachgewiesene pathogene FH-Mutation (LDLR, APOB, PCSK9)</label>
+                        <label><input type="checkbox" class="fh-cb" value="fh_xanthoma"> Sehnenxanthome beim Patienten</label>
+                        <label><input type="checkbox" class="fh-cb" value="fh_rel_xanthoma"> Sehnenxanthome oder Arcus cornealis bei Verwandten 1. Grades</label>
+                        <label><input type="checkbox" class="fh-cb" value="fh_arcus"> Arcus lipoides corneae vor dem 45. Lebensjahr</label>
+                        <label><input type="checkbox" class="fh-cb" value="fh_self_premature"> Eigene manifeste ASCVD extrem früh (Männer <55 J., Frauen <60 J.)</label>
+                        <label><input type="checkbox" class="fh-cb" value="fh_self_cerebral"> Eigene vorzeitige zerebrale/periphere Gefäßerkrankung</label>
+                    </div>
+                    <p class="section-hint mt-05">Hinweis: Die alleinige Einnahme eines Statins bei den Eltern gilt nicht als hinreichendes Kriterium für FH.</p>
+                </fieldset>
+
+                <fieldset class="form-group">
+                    <legend>9. Aktuelle lipidsenkende Therapie</legend>
+                    <div class="checkbox-wrap mb-1">
+                        <label><input type="checkbox" id="lipid-none" checked> Keine lipidsenkende Therapie</label>
+                    </div>
+                    <p class="section-hint mb-1"><strong>Wichtig:</strong> SCORE2/SCORE2-OP werden nicht neu aus Lipidwerten unter laufender lipidsenkender Therapie berechnet. In diesem Fall benötigt die Beurteilung die vor Therapiebeginn dokumentierte Risikokategorie bzw. unbehandelte Ausgangsdaten.</p>
+                    <div id="lipid-drugs" class="grid-2 hidden">
+                        <div class="input-wrap">
+                            <label for="statin-type">Statin & Dosis</label>
+                            <select id="statin-type">
+                                <option value="">-- Kein Statin --</option>
+                                <option value="atorva_10">Atorvastatin 10 mg</option>
+                                <option value="atorva_20">Atorvastatin 20 mg</option>
+                                <option value="atorva_40">Atorvastatin 40 mg</option>
+                                <option value="atorva_80">Atorvastatin 80 mg</option>
+                                <option value="rosuva_5">Rosuvastatin 5 mg</option>
+                                <option value="rosuva_10">Rosuvastatin 10 mg</option>
+                                <option value="rosuva_20">Rosuvastatin 20 mg</option>
+                                <option value="rosuva_40">Rosuvastatin 40 mg</option>
+                                <option value="simva_10">Simvastatin 10 mg</option>
+                                <option value="simva_20">Simvastatin 20 mg</option>
+                                <option value="simva_40">Simvastatin 40 mg</option>
+                                <option value="prava_20">Pravastatin 20 mg</option>
+                                <option value="prava_40">Pravastatin 40 mg</option>
+                                <option value="fluva_40">Fluvastatin 40 mg</option>
+                                <option value="fluva_80">Fluvastatin 80 mg</option>
+                                <option value="pitava_2">Pitavastatin 2 mg</option>
+                                <option value="pitava_4">Pitavastatin 4 mg</option>
+                            </select>
+                        </div>
+                        <div class="checkbox-grid mt-1">
+                            <label><input type="checkbox" class="lipid-cb" value="ezetimibe"> Ezetimib (10 mg)</label>
+                            <label><input type="checkbox" class="lipid-cb" value="pcsk9"> PCSK9-Inhibitor (Evolocumab / Alirocumab)</label>
+                            <label><input type="checkbox" class="lipid-cb" value="inclisiran"> Inclisiran</label>
+                            <label><input type="checkbox" class="lipid-cb" value="bempedoic"> Bempedoesäure</label>
+                            <label><input type="checkbox" class="lipid-cb" value="unknown_dose"> Dosis / Präparat genau unbekannt</label>
+                        </div>
+                    </div>
+                    <div class="mt-1 border-top pt-1">
+                        <label><strong>Therapie-Probleme & Besonderheiten:</strong></label>
+                        <div class="checkbox-grid mt-05">
+                            <label><input type="checkbox" id="statin-intolerance"> Statin-Intoleranz (myalgisch / hepatisch)</label>
+                            <label><input type="checkbox" id="adherence-issue"> Verdacht auf eingeschränkte Adhärenz / Therapie-Untreue</label>
+                        </div>
+                    </div>
+                </fieldset>
+            </form>
+        </section>
+
+        <section class="results-section">
+            <div class="sticky-results">
+                <div class="card result-card primary-border">
+                    <div class="card-header">
+                        <h3>1. Ausgewählter klinischer Risikopfad</h3>
+                        <span id="pathway-badge" class="badge">Berechne...</span>
+                    </div>
+                    <div class="card-body">
+                        <p id="pathway-reason" class="summary-text">Bitte füllen Sie die klinischen Daten auf der linken Seite aus.</p>
+                        <div id="missing-data-alert" class="alert alert-warning hidden">
+                            <strong>Fehlende Daten:</strong> <span id="missing-data-text"></span>
+                            <p class="text-small mt-05">Fehlende Werte führen zur Einschränkung der Beurteilbarkeit. Es werden keine Normalwerte inventiert oder geschätzt.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card result-card mt-1">
+                    <div class="card-header">
+                        <h3>2. Kardiovaskuläres Gesamtrisiko</h3>
+                        <span id="risk-category-badge" class="badge badge-gray">Ausstehend</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="risk-display grid-2">
+                            <div>
+                                <span class="label">Angewendeter Kalkulator:</span>
+                                <strong id="calc-used">-</strong>
+                            </div>
+                            <div>
+                                <span class="label">10-Jahres-Risiko (fatal/nicht-fatal):</span>
+                                <strong id="calc-result" class="highlight-val">-</strong>
+                            </div>
+                        </div>
+                        <p id="calc-details" class="text-small mt-05 text-muted"></p>
+                    </div>
+                </div>
+
+                <div class="card result-card mt-1">
+                    <div class="card-header">
+                        <h3>3. LDL-C Zielwert & Therapie-Analyse</h3>
+                        <span id="target-reached-badge" class="badge badge-gray">-</span>
+                    </div>
+                    <div class="card-body">
+                        <table class="target-table">
+                            <tbody>
+                                <tr>
+                                    <td>Aktuelles LDL-C:</td>
+                                    <td id="val-current-ldl"><strong>-</strong></td>
+                                </tr>
+                                <tr>
+                                    <td>Ausgangswert (unbehandelt):</td>
+                                    <td id="val-untreated-ldl">-</td>
+                                </tr>
+                                <tr class="highlight-row">
+                                    <td><strong>Leitlinien-Zielwert:</strong></td>
+                                    <td id="val-target-ldl"><strong>-</strong></td>
+                                </tr>
+                                <tr>
+                                    <td>Zusätzliche Reduktion erforderlich:</td>
+                                    <td id="val-reduction-needed">-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div id="lipid-therapy-analysis" class="mt-1 pt-1 border-top">
+                            <h4>Therapie-Beurteilung (ESC/EAS 2019 + Focused Update 2025):</h4>
+                            <ul id="therapy-recommendations-list" class="rec-list">
+                                <li>Ausstehend...</li>
+                            </ul>
+                            <div id="therapy-warnings" class="alert alert-info mt-05 text-small hidden"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2 mt-1">
+                    <div class="card result-card mini-card">
+                        <h4>4. Blutdruck-Modul</h4>
+                        <p id="bp-status-text" class="text-small">Daten ausstehend...</p>
+                        <span id="bp-badge" class="badge badge-small mt-05">-</span>
+                    </div>
+                    <div class="card result-card mini-card">
+                        <h4>5. FH-Screening (DLCN)</h4>
+                        <p id="fh-status-text" class="text-small">Daten ausstehend...</p>
+                        <span id="fh-badge" class="badge badge-small mt-05">-</span>
+                    </div>
+                </div>
+
+                <div class="card result-card mt-1 documentation-card">
+                    <div class="card-header doc-header">
+                        <h3>6. Ärztlicher Dokumentations-Generator</h3>
+                        <select id="doc-mode-select">
+                            <option value="ultrakurz" selected>Ultrakurz (Praxis/AIS)</option>
+                            <option value="kurz">Kurztext für Karteikarte / AIS</option>
+                            <option value="summary">Zusammenfassung aller Ergebnisse</option>
+                            <option value="ausfuehrlich">Ausführliche ärztliche Beurteilung</option>
+                            <option value="lipide">Lipid- und Therapieempfehlung</option>
+                            <option value="blutdruck">Blutdruckbeurteilung</option>
+                            <option value="patient">Patientenverständliche Erklärung</option>
+                        </select>
+                    </div>
+                    <div class="card-body">
+                        <textarea id="doc-output" readonly rows="8"></textarea>
+                        <div class="doc-controls mt-05">
+                            <button id="btn-copy-doc" class="btn btn-primary">📋 Text in Zwischenablage kopieren</button>
+                            <span id="copy-success" class="copy-feedback hidden">✔ Kopiert!</span>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="app-metadata mt-1">
+                    <p><strong>Version:</strong> 0.6.0-review (Offline) | <strong>Leitlinien-Stand:</strong> ESC 2021 (SCORE2/SCORE2-OP), ESC 2023 (SCORE2-Diabetes), ESC 2024 (Blutdruck), ESC/EAS Focused Update 2025 (Lipide).</p>
+                    <p><em>Hinweis: Review-Prototyp: nicht als Medizinprodukt validiert und nicht von ESC/DGK lizenziert oder endorsed. Diese Software dient ausschließlich zur technischen und persönlichen ärztlichen Evaluation. Alle Berechnungen erfordern eine ärztliche Validierung und ersetzen keine klinische Urteilskraft. Es kommen keine generativen KI-Ausgaben zum Einsatz; die Risikomodelle sind deterministische publizierte statistische Gleichungen.</em></p>
+                </footer>
+            </div>
+        </section>
+    </main>
+
+    <footer class="contact-footer">
+        <p><strong>Open-source feedback &amp; contact</strong></p>
+        <p>Found a bug, have a clinical suggestion, or want to contribute? Email <a href="mailto:Doc.Yv@proton.me">Doc.Yv@proton.me</a>.</p>
+    </footer>
+
+    <script src="guideline-rules.js"></script>
+    <script src="risk-engines.js"></script>
+    <script src="medication-data.js"></script>
+    <script src="text-templates.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
